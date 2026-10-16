@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>GESTURE AI</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+</head>
+
+<body>
+
+    <!-- =========================
+         HEADER
+    ========================== -->
+    <header class="header">
+
+        <div class="header-content">
+
+            <div class="brand">
+                <h1>GESTURE AI</h1>
+
+                <p>
+                    AI-BASED REAL TIME HAND GESTURE RECOGNITION SYSTEM
+                </p>
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- =========================
+         MAIN CONTENT
+    ========================== -->
+    <main class="main-container">
+
+
+        <!-- =========================
+             CAMERA + STATUS
+        ========================== -->
+        <section class="top-section">
+
+            <!-- CAMERA COLUMN -->
+            <div class="camera-column">
+
+
+                <!-- CAMERA CARD -->
+                <div class="camera-card">
+
+                    <div class="section-heading">
+
+                        <div class="section-icon">
+
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <path d="M15 8h4a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2h4"/>
+                                <path d="M9 8l1.5-3h3L15 8"/>
+                                <circle cx="12" cy="13" r="3"/>
+                            </svg>
+
+                        </div>
+
+                        <div>
+                            <h2>Live Camera</h2>
+                            <span>Real-Time Gesture Detection</span>
+                        </div>
+
+                    </div>
+
+
+                    <!-- CAMERA FRAME -->
+                    <div class="camera-frame" style="position:relative;">
+
+
+                        <video
+                            id="camera-feed"
+                            autoplay
+                            playsinline
+                            muted
+                            aria-label="Gesture AI Camera"
+                        ></video>
+
+                        <canvas
+                            id="hand-overlay"
+                            style="
+                                position:absolute;
+                                inset:0;
+                                width:100%;
+                                height:100%;
+                                pointer-events:none;
+                                transform:scaleX(-1);
+                            "
+                        ></canvas>
+
+
+
+                        <div id="camera-disabled">
+
+                            <div class="camera-disabled-icon">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                >
+                                    <path d="M15 8h4a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2h4"/>
+                                    <path d="M9 8l1.5-3h3L15 8"/>
+                                    <circle cx="12" cy="13" r="3"/>
+                                    <path d="M4 4l16 16"/>
+                                </svg>
+
+                            </div>
+
+                            <div class="camera-disabled-text">
+                                Webcam Disabled
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <button
+                    id="camera-toggle"
+                    type="button"
+                >
+                    Enable Webcam
+                </button>
+
+            </div>
+
+
+            <!-- STATUS CARD -->
+            <div class="status-card">
+
+                <div class="section-heading">
+
+                    <div class="section-icon">
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M12 8v4l3 2"/>
+                        </svg>
+
+                    </div>
+
+                    <div>
+                        <h2>Gesture Status</h2>
+                        <span>Current System Information</span>
+                    </div>
+
+                </div>
+
+
+                <div class="status-list">
+
+
+                    <!-- STATUS -->
+                    <div class="status-item">
+
+                        <div class="status-label">
+                            Status
+                        </div>
+
+                        <div
+                            class="status-value active"
+                            id="status"
+                        >
+                            <span id="status-dot"></span>
+                            <span id="status-text">ACTIVE</span>
+                        </div>
+
+                    </div>
+
+
+                    <!-- GESTURE -->
+                    <div class="status-item">
+
+                        <div class="status-label">
+                            Gesture
+                        </div>
+
+                        <div
+                            class="status-value"
+                            id="gesture"
+                        >
+                            None
+                        </div>
+
+                    </div>
+
+
+                    <!-- LAST ACTION -->
+                    <div class="status-item">
+
+                        <div class="status-label">
+                            Last Action
+                        </div>
+
+                        <div
+                            class="status-value"
+                            id="last-action"
+                        >
+                            None
+                        </div>
+
+                    </div>
+
+
+                    <!-- FINGER COUNT -->
+                    <div class="status-item">
+
+                        <div class="status-label">
+                            Finger Count
+                        </div>
+
+                        <div
+                            class="status-value"
+                            id="finger-count"
+                        >
+                            0
+                        </div>
+
+                    </div>
+
+
+                    <!-- ACTION CONFIRMATION -->
+                    <div class="status-item">
+
+                        <div class="status-label">
+                            Action Confirmation
+                        </div>
+
+                        <div
+                            class="status-value"
+                            id="action-confirmation"
+                        >
+                            None
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             AVAILABLE ACTIONS
+        ========================== -->
+        <section class="actions-card">
+
+            <div class="section-heading">
+
+                <div class="section-icon">
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <path d="M12 3v18"/>
+                        <path d="M3 12h18"/>
+                        <circle cx="12" cy="12" r="8"/>
+                    </svg>
+
+                </div>
+
+                <div>
+                    <h2>Available Actions</h2>
+                    <span>Supported Hand Gesture Controls</span>
+                </div>
+
+            </div>
+
+
+            <div class="actions-grid">
+
+
+                <!-- LEFT CLICK -->
+                <div class="action-card">
+
+                    <div class="action-icon">
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <rect x="7" y="3" width="10" height="18" rx="5"/>
+                            <path d="M12 3v6"/>
+                            <path d="M7 9h5"/>
+                        </svg>
+
+                    </div>
+
+                    <h3>Left Click</h3>
+
+                    <div class="gesture-info">
+                        <span class="gesture-symbol">🤏</span>
+                        <span>Thumb + Index pinch/touch</span>
+                    </div>
+
+                </div>
+
+
+                <!-- RESUME -->
+                <div class="action-card">
+
+                    <div class="action-icon">
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M10 8l6 4-6 4V8z"/>
+                        </svg>
+
+                    </div>
+
+                    <h3>Resume</h3>
+
+                    <div class="gesture-info">
+                        <span class="gesture-symbol">✊</span>
+                        <span>All fingers closed</span>
+                    </div>
+
+                </div>
+
+
+                <!-- PAUSE -->
+                <div class="action-card">
+
+                    <div class="action-icon">
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M9 8v8"/>
+                            <path d="M15 8v8"/>
+                        </svg>
+
+                    </div>
+
+                    <h3>Pause</h3>
+
+                    <div class="gesture-info">
+                        <span class="gesture-symbol">🖐️</span>
+                        <span>All fingers open</span>
+                    </div>
+
+                </div>
+
+
+                <!-- VOLUME UP -->
+                <div class="action-card">
+
+                    <div class="action-icon">
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <path d="M11 5L6 9H3v6h3l5 4V5z"/>
+                            <path d="M15 9.5a4 4 0 0 1 0 5"/>
+                            <path d="M18 7a7 7 0 0 1 0 10"/>
+                        </svg>
+
+                    </div>
+
+                    <h3>Volume Up</h3>
+
+                    <div class="gesture-info">
+                        <span class="gesture-symbol">👍</span>
+                        <span>Thumb up, other fingers closed</span>
+                    </div>
+
+                </div>
+
+
+                <!-- VOLUME DOWN -->
+                <div class="action-card">
+
+                    <div class="action-icon">
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <path d="M11 5L6 9H3v6h3l5 4V5z"/>
+                            <path d="M16 12h5"/>
+                        </svg>
+
+                    </div>
+
+                    <h3>Volume Down</h3>
+
+                    <div class="gesture-info">
+                        <span class="gesture-symbol">👎</span>
+                        <span>Thumb down, other fingers closed</span>
+                    </div>
+
+                </div>
+
+
+                <!-- CURSOR CONTROL -->
+                <div class="action-card">
+
+                    <div class="action-icon">
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <path d="M5 3l6.5 16 2.2-6.2L20 10.5 5 3z"/>
+                        </svg>
+
+                    </div>
+
+                    <h3>Cursor Control</h3>
+
+                    <div class="gesture-info">
+                        <span class="gesture-symbol">☝️</span>
+                        <span>Index finger only</span>
+                    </div>
+
+                </div>
+
+
+                <!-- RIGHT CLICK -->
+                <div class="action-card">
+
+                    <div class="action-icon">
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <rect x="7" y="3" width="10" height="18" rx="5"/>
+                            <path d="M12 3v6"/>
+                            <path d="M12 9h5"/>
+                        </svg>
+
+                    </div>
+
+                    <h3>Right Click</h3>
+
+                    <div class="gesture-info">
+                        <span class="gesture-symbol">✌️</span>
+                        <span>Index + Middle fingers raised</span>
+                    </div>
+
+                </div>
+
+
+                <!-- NEXT TAB -->
+                <div class="action-card">
+
+                    <div class="action-icon">
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <path d="M4 5h16v14H4z"/>
+                            <path d="M13 9l3 3-3 3"/>
+                            <path d="M8 12h8"/>
+                        </svg>
+
+                    </div>
+
+                    <h3>Next Tab</h3>
+
+                    <div class="gesture-info">
+                        <span class="gesture-symbol"></span>
+                        <span>Index + Middle + Ring raised</span>
+                    </div>
+
+                </div>
+
+
+                <!-- PREVIOUS TAB -->
+                <div class="action-card">
+
+                    <div class="action-icon">
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <path d="M4 5h16v14H4z"/>
+                            <path d="M11 9l-3 3 3 3"/>
+                            <path d="M8 12h8"/>
+                        </svg>
+
+                    </div>
+
+                    <h3>Previous Tab</h3>
+
+                    <div class="gesture-info">
+                        <span class="gesture-symbol"></span>
+                        <span>Middle + Ring raised</span>
+                    </div>
+
+                </div>
+
+
+                <!-- OPEN CHROME -->
+                <div class="action-card">
+
+                    <div class="action-icon">
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <circle cx="12" cy="12" r="9"/>
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M12 3v6"/>
+                            <path d="M20 9h-8"/>
+                        </svg>
+
+                    </div>
+
+                    <h3>Open Chrome</h3>
+
+                    <div class="gesture-info">
+                        <span class="gesture-symbol">🤙</span>
+                        <span>Thumb + Little finger raised</span>
+                    </div>
+
+                </div>
+
+
+                <!-- PLAY / PAUSE -->
+                <div class="action-card">
+
+                    <div class="action-icon">
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <path d="M8 5v14"/>
+                            <path d="M16 5v14"/>
+                        </svg>
+
+                    </div>
+
+                    <h3>Play / Pause Music</h3>
+
+                    <div class="gesture-info">
+                        <span class="gesture-symbol">🤟</span>
+                        <span>Thumb + Index + Little fingers raised</span>
+                    </div>
+
+                </div>
+
+
+                <!-- SCREENSHOT -->
+                <div class="action-card">
+
+                    <div class="action-icon">
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <rect
+                                x="3"
+                                y="5"
+                                width="18"
+                                height="14"
+                                rx="2"
+                            />
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+
+                    </div>
+
+                    <h3>Screenshot</h3>
+
+                    <div class="gesture-info">
+                        <span class="gesture-symbol"></span>
+                        <span>Index + Middle + Ring + Little raised</span>
+                    </div>
+
+                </div>
+
+
+                <!-- BRIGHTNESS UP -->
+                <div class="action-card">
+
+                    <div class="action-icon">
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <circle cx="12" cy="12" r="4"/>
+                            <path d="M12 2v2"/>
+                            <path d="M12 20v2"/>
+                            <path d="M4.93 4.93l1.41 1.41"/>
+                            <path d="M17.66 17.66l1.41 1.41"/>
+                            <path d="M2 12h2"/>
+                            <path d="M20 12h2"/>
+                            <path d="M4.93 19.07l1.41-1.41"/>
+                            <path d="M17.66 6.34l1.41-1.41"/>
+                        </svg>
+
+                    </div>
+
+                    <h3>Brightness Up</h3>
+
+                    <div class="gesture-info">
+                        <span class="gesture-symbol"></span>
+                        <span>Thumb + Index + Middle fingers raised</span>
+                    </div>
+
+                </div>
+
+
+                <!-- BRIGHTNESS DOWN -->
+                <div class="action-card">
+
+                    <div class="action-icon">
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <circle cx="12" cy="12" r="4"/>
+                            <path d="M4 12h16"/>
+                        </svg>
+
+                    </div>
+
+                    <h3>Brightness Down</h3>
+
+                    <div class="gesture-info">
+                        <span class="gesture-symbol"></span>
+                        <span>Thumb + Index fingers raised</span>
+                    </div>
+
+                </div>
+
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =========================
+         FOOTER
+    ========================== -->
+    <footer>
+
+        <p>
+            GESTURE AI &nbsp;|&nbsp;
+            AI-BASED REAL TIME HAND GESTURE RECOGNITION SYSTEM
+        </p>
+
+    </footer>
+
+
+    <!-- =========================
+         JAVASCRIPT
+    ========================== -->
+
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+
+    <script src="{{ url_for('static', filename='script.js' ) }}?v=chrome-camera-dots-1"></script>
+
+
+
+
+</body>
+</html>
