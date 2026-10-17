@@ -57,8 +57,8 @@ from gesture_recognition import recognize_gesture
 
 app = Flask(
     __name__,
-    template_folder="web_app/templates",
-    static_folder="web_app/static"
+    template_folder="templates",
+    static_folder="static"
 )
 
 
