@@ -9,7 +9,24 @@ from flask import Flask, render_template, Response, jsonify, request
 import cv2
 import numpy as np
 import mediapipe as mp
-import pyautogui
+
+# Desktop automation is available on a local desktop, but Render runs
+# without an interactive desktop/display. Keep the web app running there.
+try:
+    import pyautogui
+    from gesture_controller import GestureController
+    from mouse_controller import MouseController
+    from volume_controller import VolumeController
+    from brightness_controller import BrightnessController
+    DESKTOP_AUTOMATION_AVAILABLE = True
+except Exception as error:
+    print("Desktop automation unavailable:", error)
+    pyautogui = None
+    GestureController = None
+    MouseController = None
+    VolumeController = None
+    BrightnessController = None
+    DESKTOP_AUTOMATION_AVAILABLE = False
 
 
 # ============================================================
@@ -32,10 +49,6 @@ if PROJECT_ROOT not in sys.path:
 # ============================================================
 
 from gesture_recognition import recognize_gesture
-from gesture_controller import GestureController
-from mouse_controller import MouseController
-from volume_controller import VolumeController
-from brightness_controller import BrightnessController
 
 
 # ============================================================
@@ -69,17 +82,22 @@ hands = mp_hands.Hands(
 # CONTROLLERS
 # ============================================================
 
-controller = GestureController(
-    stable_time=0.35
-)
+if DESKTOP_AUTOMATION_AVAILABLE:
+    controller = GestureController(
+        stable_time=0.35
+    )
 
-mouse = MouseController(
-    smoothing=0.85
-)
+    mouse = MouseController(
+        smoothing=0.85
+    )
 
-volume = VolumeController()
-
-brightness = BrightnessController()
+    volume = VolumeController()
+    brightness = BrightnessController()
+else:
+    controller = None
+    mouse = None
+    volume = None
+    brightness = None
 
 
 # ============================================================
@@ -263,6 +281,12 @@ def perform_action(gesture):
     global last_action
     global last_action_time
     global program_paused
+
+    # Desktop actions cannot control a visitor's computer from Render.
+    if not DESKTOP_AUTOMATION_AVAILABLE:
+        last_action = f"{gesture} (desktop action unavailable on cloud)"
+        print(last_action)
+        return
 
     current_time = time.time()
 
@@ -527,7 +551,8 @@ def generate_frames():
             # =================================================
 
             if (
-                detected_gesture == "CURSOR CONTROL"
+                DESKTOP_AUTOMATION_AVAILABLE
+                and detected_gesture == "CURSOR CONTROL"
                 and not program_paused
             ):
 
@@ -547,7 +572,7 @@ def generate_frames():
             # NORMAL GESTURE ACTIONS
             # =================================================
 
-            if not program_paused:
+            if not program_paused and controller is not None:
 
                 action_ready = controller.update(
                     detected_gesture
@@ -562,7 +587,7 @@ def generate_frames():
             # RESUME WHEN PAUSED
             # =================================================
 
-            elif detected_gesture == "RESUME":
+            elif detected_gesture == "RESUME" and controller is not None:
 
                 action_ready = controller.update(
                     detected_gesture
