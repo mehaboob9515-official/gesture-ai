@@ -10,24 +10,27 @@ import cv2
 import numpy as np
 import mediapipe as mp
 
-# Desktop automation is available on a local desktop, but Render runs
-# without an interactive desktop/display. Keep the web app running there.
+
+# Gesture recognition controller works on Render too
+from gesture_controller import GestureController
+
+# Desktop automation may be unavailable on cloud hosting
+pyautogui = None
+MouseController = None
+VolumeController = None
+BrightnessController = None
+DESKTOP_AUTOMATION_AVAILABLE = False
+
 try:
     import pyautogui
-    from gesture_controller import GestureController
     from mouse_controller import MouseController
     from volume_controller import VolumeController
     from brightness_controller import BrightnessController
+
     DESKTOP_AUTOMATION_AVAILABLE = True
+
 except Exception as error:
     print("Desktop automation unavailable:", error)
-    pyautogui = None
-    GestureController = None
-    MouseController = None
-    VolumeController = None
-    BrightnessController = None
-    DESKTOP_AUTOMATION_AVAILABLE = False
-
 
 # ============================================================
 # PROJECT PATH
@@ -82,23 +85,16 @@ hands = mp_hands.Hands(
 # CONTROLLERS
 # ============================================================
 
+controller = GestureController(stable_time=0.35)
+
 if DESKTOP_AUTOMATION_AVAILABLE:
-    controller = GestureController(
-        stable_time=0.35
-    )
-
-    mouse = MouseController(
-        smoothing=0.85
-    )
-
+    mouse = MouseController(smoothing=0.85)
     volume = VolumeController()
     brightness = BrightnessController()
 else:
-    controller = None
     mouse = None
     volume = None
     brightness = None
-
 
 # ============================================================
 # CAMERA
