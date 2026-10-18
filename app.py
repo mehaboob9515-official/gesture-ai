@@ -160,23 +160,35 @@ def camera_capture():
         time.sleep(0.005)
 
 
-def gesture_processing_worker():
 
-    # Run the existing MediaPipe/action pipeline without requiring
-    # a browser /video_feed connection. The browser only uploads frames.
+def gesture_processing_worker():
+    global camera_enabled
+
+    print("GESTURE WORKER: started", flush=True)
+
     while (
         camera_enabled
         and processing_stop_event is not None
         and not processing_stop_event.is_set()
     ):
-        processed_any = False
+        try:
+            processed_any = False
 
-        for _ in generate_frames():
-            processed_any = True
-            break
+            for _ in generate_frames():
+                processed_any = True
+                break
 
-        if not processed_any:
-            time.sleep(0.01)
+            if not processed_any:
+                time.sleep(0.01)
+
+        except Exception as error:
+            print(
+                f"GESTURE WORKER ERROR: {error!r}",
+                flush=True
+            )
+            time.sleep(0.1)
+
+    print("GESTURE WORKER: stopped", flush=True)
 
 
 # ============================================================
