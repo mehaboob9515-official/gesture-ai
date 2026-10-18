@@ -732,6 +732,7 @@ def home():
 def live():
     return render_template("index.html")
 
+
 @app.route("/toggle_camera", methods=["POST"])
 def toggle_camera():
 
@@ -740,15 +741,31 @@ def toggle_camera():
     global processing_thread
     global processing_stop_event
 
+    data = request.get_json(silent=True) or {}
+    requested_enabled = data.get("enabled")
+
+    if not isinstance(requested_enabled, bool):
+        return jsonify({
+            "success": False,
+            "error": "Please specify enabled as true or false"
+        }), 400
+
     with camera_operation_lock:
 
-        if not camera_enabled:
+        # Do not toggle if the camera is already in the requested state.
+        if requested_enabled == camera_enabled:
+            return jsonify({
+                "success": True,
+                "enabled": camera_enabled
+            })
 
-            camera_enabled = True
-            processing_stop_event = threading.Event()
+        if requested_enabled:
 
             with frame_lock:
                 latest_frame = None
+
+            processing_stop_event = threading.Event()
+            camera_enabled = True
 
             processing_thread = threading.Thread(
                 target=gesture_processing_worker,
@@ -763,14 +780,17 @@ def toggle_camera():
                 "enabled": True
             })
 
+        # Disable camera processing.
         camera_enabled = False
 
         if processing_stop_event is not None:
             processing_stop_event.set()
 
-        if processing_thread is not None:
-            processing_thread.join(timeout=1)
-            processing_thread = None
+        thread_to_stop = processing_thread
+        processing_thread = None
+
+        if thread_to_stop is not None:
+            thread_to_stop.join(timeout=1)
 
         with frame_lock:
             latest_frame = None
@@ -781,6 +801,7 @@ def toggle_camera():
             "success": True,
             "enabled": False
         })
+
 
 @app.route("/camera_frame", methods=["POST"])
 def camera_frame():
