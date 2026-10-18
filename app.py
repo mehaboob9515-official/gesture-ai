@@ -532,6 +532,13 @@ def generate_frames():
 
             current_gesture = detected_gesture
 
+            print(
+                "GESTURE DEBUG:",
+                 detected_gesture,
+                 "| Fingers:",
+                 fingers
+            )
+
             # ------------------------------------------------
             # DRAW HAND LANDMARKS
             # ------------------------------------------------
