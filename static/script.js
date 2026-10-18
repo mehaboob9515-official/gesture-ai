@@ -441,7 +441,17 @@ if (cameraToggle) cameraToggle.addEventListener('click', async function() {
             cameraFeed.srcObject = cameraStream;
             cameraFeed.style.setProperty('transform','scaleX(-1)','important');
             cameraFeed.style.display='block'; cameraDisabled.style.display='none'; await cameraFeed.play();
-            const r = await fetch('/toggle_camera',{method:'POST',cache:'no-store'}), d = await r.json();
+            const r = await fetch('/toggle_camera', {
+                method: 'POST',
+                cache: 'no-store',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    enabled: true
+                })
+            });
+const d = await r.json();
             if (!r.ok || d.success === false) throw new Error(d.error || 'Unable to enable camera processing');
             cameraEnabled = true; cameraToggle.textContent='Disable Webcam'; startCameraFrameUpload();
         } else {
@@ -449,7 +459,17 @@ if (cameraToggle) cameraToggle.addEventListener('click', async function() {
             if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream=null; }
             cameraFeed.pause(); cameraFeed.srcObject=null; cameraFeed.style.setProperty('transform','scaleX(-1)','important');
             cameraFeed.style.display='none'; cameraDisabled.style.display='flex';
-            await fetch('/toggle_camera',{method:'POST',cache:'no-store'}); cameraToggle.textContent='Enable Webcam';
+            await fetch('/toggle_camera', {
+                method: 'POST',
+                cache: 'no-store',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    enabled: false
+                })
+             });
+cameraToggle.textContent = 'Enable Webcam';
         }
     } catch (e) {
         console.error('Camera request error:',e); cameraEnabled=false; stopCameraFrameUpload();
