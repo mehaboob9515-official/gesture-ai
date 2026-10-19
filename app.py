@@ -760,23 +760,37 @@ def gesture_data():
 
 
 # ============================================================
-# START APPLICATION LOCALLY
+# HEALTH CHECK
+# ============================================================
+
+@app.route("/health")
+def health():
+    return jsonify({
+        "status": "ok",
+        "service": "Gesture AI"
+    })
+
+
+# ============================================================
+# START APPLICATION LOCALLY OR ON RENDER
 # ============================================================
 
 if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 5000))
+
     print()
     print("==============================================")
     print("          GESTURE AI WEB APPLICATION")
     print("==============================================")
     print()
-    print("Website: http://127.0.0.1:5000")
+    print(f"Port: {port}")
     print()
     print("Press CTRL+C to stop the application.")
     print()
 
     app.run(
-        host="127.0.0.1",
-        port=5000,
+        host="0.0.0.0",
+        port=port,
         debug=False,
         threaded=True,
         use_reloader=False
