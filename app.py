@@ -491,6 +491,7 @@ def generate_frames():
         results = hands.process(
             rgb_frame
         )
+        print("PYTHON HAND DETECTED:", bool(results.multi_hand_landmarks), flush=True)
 
         # ----------------------------------------------------
         # DEFAULT STATE
