@@ -161,8 +161,13 @@ def camera_capture():
 
 
 
+
 def gesture_processing_worker():
     global camera_enabled
+    global current_gesture
+    global finger_count
+    global last_action
+    global latest_frame
 
     print("GESTURE WORKER: started", flush=True)
 
@@ -172,14 +177,69 @@ def gesture_processing_worker():
         and not processing_stop_event.is_set()
     ):
         try:
-            processed_any = False
+            with frame_lock:
+                frame = (
+                    latest_frame.copy()
+                    if latest_frame is not None
+                    else None
+                )
 
-            for _ in generate_frames():
-                processed_any = True
-                break
-
-            if not processed_any:
+            if frame is None:
                 time.sleep(0.01)
+                continue
+
+            frame = cv2.flip(frame, 1)
+            rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+
+            results = hands.process(rgb_frame)
+
+            print(
+                "PYTHON HAND DETECTED:",
+                bool(results.multi_hand_landmarks),
+                flush=True
+            )
+
+            current_gesture = "None"
+            finger_count = 0
+
+            if results.multi_hand_landmarks:
+                hand_landmarks = results.multi_hand_landmarks[0]
+                landmarks = hand_landmarks.landmark
+
+                finger_count = count_fingers(landmarks)
+
+                fingers = [
+                    int(landmarks[4].x < landmarks[3].x),
+                    int(landmarks[8].y < landmarks[6].y),
+                    int(landmarks[12].y < landmarks[10].y),
+                    int(landmarks[16].y < landmarks[14].y),
+                    int(landmarks[20].y < landmarks[18].y),
+                ]
+
+                detected_gesture = recognize_gesture(
+                    fingers,
+                    hand_landmarks
+                )
+
+                current_gesture = detected_gesture
+
+                print(
+                    "GESTURE DEBUG:",
+                    detected_gesture,
+                    "| Fingers:",
+                    fingers,
+                    flush=True
+                )
+
+                if not program_paused and controller is not None:
+                    if controller.update(detected_gesture):
+                        perform_action(detected_gesture)
+
+                elif detected_gesture == "RESUME" and controller is not None:
+                    if controller.update(detected_gesture):
+                        perform_action("RESUME")
+
+            time.sleep(0.035)
 
         except Exception as error:
             print(
@@ -189,7 +249,6 @@ def gesture_processing_worker():
             time.sleep(0.1)
 
     print("GESTURE WORKER: stopped", flush=True)
-
 
 # ============================================================
 # COUNT FINGERS
