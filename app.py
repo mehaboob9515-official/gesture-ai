@@ -185,8 +185,11 @@ def gesture_processing_worker():
                 )
 
             if frame is None:
+                print("WORKER DEBUG: waiting for camera frame", flush=True)
                 time.sleep(0.01)
                 continue
+
+print("WORKER DEBUG: camera frame received", flush=True)
 
             frame = cv2.flip(frame, 1)
             rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
